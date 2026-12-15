@@ -25,5 +25,39 @@ var PROJECTS=[
       de:"Eine Statuszeile f\u00fcr Claude Code: zeigt Modell, Verzeichnis, Git-Status, Token-Verbrauch und Kosten in Echtzeit.",
       en:"A status line for Claude Code: shows model, directory, git status, token usage and cost in real time."
     }
+  },
+  {
+    id:"dictate",
+    name:"Dictate",
+    accent:"#39ff9e",
+    accent2:"#16e0ff",
+    tags:["Offline","Linux","Windows","Open Source"],
+    file:"/dictate/",
+    thumb:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0ODAgMjcwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjI3MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJbGx1c3RyYXRpb246IFRhc3RlLCBNaWtyb2ZvbiwgVGV4dCI+CjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSI1MCUiIGN5PSI0MCUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBhMjAxNiIvPjxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMDYwZjBhIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDQwNjBhIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMjcwIiBmaWxsPSJ1cmwoI2JnKSIvPgo8ZyBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLE1lbmxvLENvbnNvbGFzLG1vbm9zcGFjZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+CjxyZWN0IHg9IjQwIiB5PSIxMDAiIHdpZHRoPSI5MCIgaGVpZ2h0PSI2NCIgcng9IjEwIiBmaWxsPSJyZ2JhKDU3LDI1NSwxNTgsLjEpIiBzdHJva2U9IiMzOWZmOWUiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9Ijg1IiB5PSIxNDIiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMzOWZmOWUiPkY5PC90ZXh0Pgo8cGF0aCBkPSJNMTQ0IDEzMmg0MG0tOS04bDkgOC05IDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2ZTBmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHJlY3QgeD0iMjEwIiB5PSI5NCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjUyIiByeD0iMTUiIGZpbGw9InJnYmEoMjIsMjI0LDI1NSwuMSkiIHN0cm9rZT0iIzE2ZTBmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTE5NiAxMzBhMjkgMjkgMCAwIDAgNTggME0yMjUgMTYwdjE0bS0xNCAwaDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNmUwZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxwYXRoIGQ9Ik0yNzAgMTMyaDQwbS05LThsOSA4LTkgOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTZlMGZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cmVjdCB4PSIzMjYiIHk9IjEwMCIgd2lkdGg9IjExNiIgaGVpZ2h0PSI2NCIgcng9IjgiIGZpbGw9IiMwYjBlMTYiIHN0cm9rZT0iIzM5ZmY5ZSIgc3Ryb2tlLW9wYWNpdHk9Ii42IiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSIzMzgiIHk9IjExOCIgd2lkdGg9IjcwIiBoZWlnaHQ9IjciIHJ4PSIzLjUiIGZpbGw9IiNjN2QwZDkiIGZpbGwtb3BhY2l0eT0iLjU1Ii8+PHJlY3QgeD0iMzM4IiB5PSIxMzYiIHdpZHRoPSI0NiIgaGVpZ2h0PSI3IiByeD0iMy41IiBmaWxsPSIjYzdkMGQ5IiBmaWxsLW9wYWNpdHk9Ii41NSIvPjxyZWN0IHg9IjM5MCIgeT0iMTMzIiB3aWR0aD0iMyIgaGVpZ2h0PSIxMyIgZmlsbD0iIzM5ZmY5ZSIvPgo8dGV4dCB4PSIyNCIgeT0iMzYiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxMSIgbGV0dGVyLXNwYWNpbmc9IjQiIGZpbGw9IiM4ZmZmYzkiIG9wYWNpdHk9Ii44NSI+RElDVEFURTwvdGV4dD4KPHRleHQgeD0iNDU2IiB5PSIyNTAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTAiIGxldHRlci1zcGFjaW5nPSIyIiBmaWxsPSIjNGE1NTYyIj4vLyBpbGx1c3RyYXRpb248L3RleHQ+PC9nPjwvc3ZnPg==",
+    alt:{
+      de:"Illustration: Taste, Mikrofon, Text am Cursor",
+      en:"Illustration: key, microphone, text at the cursor"
+    },
+    desc:{
+      de:"Offline-Diktieren f\u00fcr Linux und Windows: Taste halten, sprechen, loslassen \u2014 der Text erscheint am Cursor. Ohne Cloud, nichts wird gespeichert.",
+      en:"Offline dictation for Linux and Windows: hold a key, speak, release \u2014 the text appears at the cursor. No cloud, nothing is stored."
+    }
+  },
+  {
+    id:"3d-pipeline",
+    name:"Luport 3D Pipeline",
+    accent:"#39ff9e",
+    accent2:"#16e0ff",
+    tags:["3D","Blender","KI-Agent"],
+    file:"/3d-pipeline/",
+    thumb:"media/3d-pipeline.webp",
+    alt:{
+      de:"Gerenderte Testszene: stilisierte Landschaft mit Holzh\u00fctte und See",
+      en:"Rendered test scene: stylised landscape with a wooden cabin and a lake"
+    },
+    desc:{
+      de:"KI-gesteuerte 3D-Produktion mit Blender: ein KI-Agent richtet Projekte ein, beschafft freie Assets, baut Szenen und liefert gepr\u00fcfte Renderings.",
+      en:"AI-driven 3D production with Blender: an AI agent sets up projects, sources free assets, builds scenes and delivers verified renders."
+    }
   }
 ];

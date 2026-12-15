@@ -1,27 +1,40 @@
+/* Luport shared shell (identical in luport.de, ai., games., studio.).
+   Per-site differences live only in <html data-site> (accent, CSS) and data/projects.js. */
+
 /* hex (#rrggbb) + alpha -> rgba() */
 function hexA(hex,a){
   var h=hex.replace('#','');
   var r=parseInt(h.substring(0,2),16),g=parseInt(h.substring(2,4),16),b=parseInt(h.substring(4,6),16);
   return 'rgba('+r+','+g+','+b+','+a+')';
 }
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 
 /* ============================ STATE ============================ */
+var HAS_PROJECTS=typeof PROJECTS!=='undefined'&&!!$('viewer');
 var state={lang:"de",openId:null};
+/* accent of this site, read from CSS (html[data-site]) so the canvas matches */
+var ACCENT={rgb:(function(){
+  var v=(getComputedStyle(document.documentElement).getPropertyValue('--neon-rgb')||'125,184,255').split(',');
+  return [parseInt(v[0],10)||125,parseInt(v[1],10)||184,parseInt(v[2],10)||255];
+})()};
 
 /* ============================ RENDER CARDS ============================ */
 function thumbMarkup(p){
   if(p.thumb){
-    return '<img src="'+p.thumb+'" alt="'+p.name+'" loading="lazy">';
+    var alt=p.alt?p.alt.de:p.name;
+    var attrs=p.alt?' data-alt-de="'+esc(p.alt.de)+'" data-alt-en="'+esc(p.alt.en)+'"':'';
+    return '<img src="'+esc(p.thumb)+'" alt="'+esc(alt)+'"'+attrs+' loading="lazy">';
   }
   var ac=p.accent||'#29adff';
   var letter=p.name.charAt(0);
   return '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;'+
     'font-family:ui-monospace,monospace;font-weight:800;font-size:84px;color:'+hexA(ac,.18)+';'+
-    'background:radial-gradient(circle at 50% 40%,'+hexA(ac,.10)+',transparent 70%)">'+letter+'</div>';
+    'background:radial-gradient(circle at 50% 40%,'+hexA(ac,.10)+',transparent 70%)">'+esc(letter)+'</div>';
 }
 
 function renderCards(){
-  var host=document.getElementById('cards');
+  var host=$('cards');
   var list=PROJECTS;
   host.innerHTML='';
   if(!list.length){
@@ -30,38 +43,78 @@ function renderCards(){
     return;
   }
   list.forEach(function(p){
-    var btn=document.createElement('button');
-    btn.className='card reveal';
+    var soon=!!p.soon;
+    var a=document.createElement(soon?'div':'a');
+    a.className='card reveal'+(soon?' soon':'');
+    var ext=isExternal(p);
+    if(ext){a.href=p.href;a.target='_blank';a.rel='noopener';}
+    else if(!soon){a.href='#'+encodeURIComponent(p.id);a.setAttribute('data-id',p.id);}
     var ac=p.accent||'#29adff', ac2=p.accent2||'#83e8ff';
-    btn.style.setProperty('--ac',ac);
-    btn.style.setProperty('--ac2',ac2);
-    btn.style.setProperty('--ac-soft',hexA(ac,.12));
-    btn.style.setProperty('--ac-line',hexA(ac,.4));
-    btn.style.setProperty('--ac-glow',hexA(ac,.55));
-    btn.setAttribute('onclick',"openProject('"+p.id+"')");
-    var tags=(p.tags||[]).map(function(t){return '<span>'+t+'</span>';}).join('');
-    btn.innerHTML=
+    a.style.setProperty('--ac',ac);
+    a.style.setProperty('--ac2',ac2);
+    a.style.setProperty('--ac-soft',hexA(ac,.12));
+    a.style.setProperty('--ac-line',hexA(ac,.4));
+    a.style.setProperty('--ac-glow',hexA(ac,.55));
+    var tags=(p.tags||[]).map(function(t){
+      if(typeof t==='string')return '<span>'+esc(t)+'</span>';
+      return '<span data-lang="de">'+esc(t.de)+'</span><span data-lang="en">'+esc(t.en)+'</span>';
+    }).join('');
+    var cta=soon?'<span data-lang="de">Bald</span><span data-lang="en">Soon</span>'
+                :ext?'<span data-lang="de">Zur Website</span><span data-lang="en">Visit site</span> <span aria-hidden="true">↗</span>'
+                :'<span data-lang="de">Öffnen</span><span data-lang="en">Open</span>'+
+                 '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5V3Z"/></svg>';
+    a.innerHTML=
       '<div class="cardtags">'+tags+'</div>'+
       '<div class="thumb">'+thumbMarkup(p)+'</div>'+
       '<div class="body">'+
-        '<h3>'+p.name+'</h3>'+
-        '<p data-lang="de">'+p.desc.de+'</p>'+
-        '<p data-lang="en">'+p.desc.en+'</p>'+
-        '<span class="cta">'+
-          '<span data-lang="de">Öffnen</span><span data-lang="en">Open</span>'+
-          '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5V3Z"/></svg>'+
-        '</span>'+
+        '<h3>'+esc(p.name)+'</h3>'+
+        '<p data-lang="de">'+esc(p.desc.de)+'</p>'+
+        '<p data-lang="en">'+esc(p.desc.en)+'</p>'+
+        '<span class="cta">'+cta+'</span>'+
       '</div>';
-    host.appendChild(btn);
+    host.appendChild(a);
   });
+  if(list.length===1)host.className+=' single';
   observeReveals();
 }
+
+/* ============================ FRAME ORIGINS ============================ */
+/* A project page may live on another origin (e.g. https://luport.de/<tool>/ shown on
+   consulting.luport.de). Messages are only accepted from the own origin, from luport.de,
+   and - when this page itself runs on localhost (local preview) - from other localhost ports. */
+/* >>> frame-origin helpers */
+var TRUSTED_ORIGINS=['https://luport.de'];
+function isLocalHost(h){return h==='localhost'||h==='127.0.0.1'||h==='[::1]';}
+function trustedOrigin(origin){
+  if(location.protocol==='file:')return origin==='null'; // file:// preview: opaque origins
+  if(origin===location.origin)return true;
+  if(TRUSTED_ORIGINS.indexOf(origin)>-1)return true;
+  if(isLocalHost(location.hostname)){
+    try{return isLocalHost(new URL(origin).hostname);}catch(e){}
+  }
+  return false;
+}
+/* origin to address with postMessage: the frame's own origin ('*' only if it is opaque) */
+function frameTarget(url){
+  try{var o=new URL(url,location.href).origin;return o==='null'?'*':o;}catch(e){return '*';}
+}
+/* height (px) from a luport:height message of the open frame, else 0. Accepts {h} and {height}. */
+function heightFromMessage(e,win){
+  var d=e&&e.data;
+  if(!d||d.type!=='luport:height'||!win||e.source!==win)return 0;
+  if(!trustedOrigin(e.origin))return 0;
+  var h=parseInt(d.h!=null?d.h:d.height,10);
+  return h>0?h:0;
+}
+/* project entry that links to a foreign site (customer reference): plain link, never in the viewer */
+function isExternal(p){return !!(p&&p.external===true&&typeof p.href==='string'&&/^https:\/\//.test(p.href));}
+/* <<< frame-origin helpers */
 
 /* ============================ OPEN / CLOSE PAGE ============================ */
 /* size the iframe to its content so only the outer page scrolls (no nested scrollbar) */
 var fitObserver=null;
 function fitFrame(){
-  var frame=document.getElementById('frame');
+  var frame=$('frame');
   var doc;
   try{doc=frame.contentDocument||frame.contentWindow.document;}catch(e){return;} // cross-origin: keep fixed height
   if(!doc||!doc.documentElement)return;
@@ -74,7 +127,7 @@ function fitFrame(){
 function attachFit(frame){
   if(fitObserver){fitObserver.disconnect();fitObserver=null;}
   var win;
-  try{win=frame.contentWindow;}catch(e){win=null;}
+  try{win=frame.contentWindow;win.document;}catch(e){win=null;} // cross-origin frame: no direct access
   // Same-origin path (works over http / same-origin file): read + observe directly.
   if(win){
     fitFrame();
@@ -85,78 +138,115 @@ function attachFit(frame){
   }
   // Cross-origin path (e.g. file:// in Chrome): ask the embedded page to report its
   // own height via postMessage. Trigger a re-report now that the frame is loaded.
-  try{frame.contentWindow.postMessage({type:'luport:measure'},'*');}catch(e){}
+  try{frame.contentWindow.postMessage({type:'luport:measure'},frameTarget(state.frameUrl));}catch(e){}
 }
 
-/* embedded pages report their height here — works cross-origin (file://) too */
+/* embedded pages report their height here - works cross-origin too (file://, luport.de) */
 window.addEventListener('message',function(e){
-  var d=e.data;
-  if(!d||d.type!=='luport:height')return;
-  var frame=document.getElementById('frame');
-  if(e.source!==frame.contentWindow)return; // only the open project frame
-  var h=parseInt(d.height,10);
+  var frame=$('frame');
+  if(!frame)return;
+  var h=heightFromMessage(e,frame.contentWindow); // only the open project frame, trusted origins only
   if(h>0)frame.style.height=h+'px';
 });
 
-function openProject(id){
-  var p=PROJECTS.find(function(x){return x.id===id;});
-  if(!p)return;
-  state.openId=id;
-  var frame=document.getElementById('frame');
-  frame.style.height='72vh'; // reset while the new page loads
-  frame.onload=function(){attachFit(frame);sendLangToFrame();};
-  frame.src=p.file;
-
-  // pin the iframe frame to this project's accent colour.
-  // (The glow / grid / canvas stay on the animated --neon and keep fading.)
-  var fb=document.querySelector('.framebox');
-  if(fb)fb.style.setProperty('--frame-accent',p.accent||'#29adff');
-
-  document.getElementById('indexview').style.display='none';
-  document.getElementById('viewer').classList.add('show');
-
-  // breadcrumb
-  document.getElementById('crumb').classList.add('show');
-  document.getElementById('crumb-here').textContent=p.name;
-
-  window.scrollTo({top:0,behavior:'smooth'});
-  if(history&&history.pushState){history.pushState({id:id},'',"#"+id);}
+function findProject(id){
+  for(var i=0;i<PROJECTS.length;i++){if(PROJECTS[i].id===id&&!PROJECTS[i].soon&&!isExternal(PROJECTS[i]))return PROJECTS[i];}
+  return null;
+}
+/* "file" is a path, or {de:path,en:path} when the project has one page per language */
+function fileFor(p){
+  return typeof p.file==='string'?p.file:(p.file[state.lang]||p.file.en||p.file.de);
 }
 
-function goHome(skipHash){
+/* load a page into the frame WITHOUT adding a session-history entry (otherwise the
+   browser Back button would step through frame loads instead of closing the viewer) */
+function loadFrame(url){
+  var frame=$('frame');
+  state.frameUrl=url;
+  try{frame.contentWindow.location.replace(url);}catch(e){frame.src=url;}
+}
+
+/* show a project in the big card (no history change) */
+function showProject(p){
+  state.openId=p.id;
+  var frame=$('frame');
+  frame.style.height='72vh'; // reset while the new page loads
+  frame.onload=function(){sendLangToFrame();attachFit(frame);};
+  loadFrame(fileFor(p));
+  frame.title=p.name;
+  var fb=document.querySelector('.framebox');
+  if(fb)fb.style.setProperty('--frame-accent',p.accent||'var(--neon)');
+  $('indexview').style.display='none';
+  $('viewer').classList.add('show');
+  $('crumb').classList.add('open');
+  $('crumb-here').textContent=p.name;
+  document.title=p.name+' · '+BASE_TITLE;
+}
+function showHome(){
   state.openId=null;
   if(fitObserver){fitObserver.disconnect();fitObserver=null;}
-  document.getElementById('viewer').classList.remove('show');
-  document.getElementById('frame').onload=null;
-  document.getElementById('frame').style.height='72vh';
-  document.getElementById('frame').src='about:blank';
-  document.getElementById('crumb').classList.remove('show');
-  document.getElementById('indexview').style.display='';
-  // release the iframe frame back to the animated accent
+  $('viewer').classList.remove('show');
+  var frame=$('frame');
+  frame.onload=null;
+  frame.style.height='72vh';
+  loadFrame('about:blank');
+  $('crumb').classList.remove('open');
+  $('indexview').style.display='';
   var fb=document.querySelector('.framebox');
   if(fb)fb.style.setProperty('--frame-accent','var(--neon)');
-  if(!skipHash && history&&history.pushState){history.pushState({},'',location.pathname);}
+  document.title=BASE_TITLE;
 }
-
-/* back/forward browser buttons */
-window.addEventListener('popstate',function(e){
-  var id=e.state&&e.state.id;
-  if(id){openProject(id);}else{goHome(true);}
-});
+function openProject(id){
+  var p=findProject(id);
+  if(!p)return;
+  showProject(p);
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(history.pushState&&location.hash!=='#'+id)history.pushState({id:id},'','#'+id);
+}
+function goHome(){
+  showHome();
+  if(history.pushState&&location.hash)history.pushState({},'',location.pathname+location.search);
+}
+/* hash is the single source of truth: #id opens that project, no hash shows the start page */
+function route(){
+  var h='';
+  try{h=decodeURIComponent(location.hash.replace('#',''));}catch(e){h='';} // broken hash: show the start page
+  var p=h?findProject(h):null;
+  if(p){if(state.openId!==p.id)showProject(p);}
+  else if(state.openId||$('viewer').classList.contains('show'))showHome();
+}
+var BASE_TITLE=document.title;
 
 /* ============================ LANGUAGE ============================ */
+/* same localStorage key on every Luport site (same origin per subdomain, so the
+   start page and the framed project pages always agree) */
 function setLang(l){
+  var changed=state.lang!==l;
   state.lang=l;
   document.documentElement.lang=l;
-  document.getElementById('btn-de').setAttribute('aria-pressed',l==='de');
-  document.getElementById('btn-en').setAttribute('aria-pressed',l==='en');
-  sendLangToFrame();
+  var bd=$('btn-de'),be=$('btn-en');
+  if(bd)bd.setAttribute('aria-pressed',l==='de');
+  if(be)be.setAttribute('aria-pressed',l==='en');
+  try{localStorage.setItem('luport-lang',l);}catch(e){}
+  [].forEach.call(document.querySelectorAll('img[data-alt-de]'),function(i){i.alt=i.getAttribute('data-alt-'+l);});
+  if(HAS_PROJECTS&&state.openId){
+    var p=findProject(state.openId);
+    var f=p&&fileFor(p);
+    // one page per language: load the matching one; otherwise tell the page
+    if(changed&&p&&typeof p.file!=='string'&&state.frameUrl!==f){loadFrame(f);}
+    else sendLangToFrame();
+  }
 }
-/* project pages have no language switch of their own — they follow the host */
 function sendLangToFrame(){
-  var frame=document.getElementById('frame');
-  try{frame.contentWindow.postMessage({type:'luport:lang',lang:state.lang},'*');}catch(e){}
+  var frame=$('frame');
+  if(!frame)return;
+  try{frame.contentWindow.postMessage({type:'luport:lang',lang:state.lang},frameTarget(state.frameUrl));}catch(e){}
 }
+(function(){
+  var l=null;
+  try{l=localStorage.getItem('luport-lang');}catch(e){}
+  if(l==='de'||l==='en')setLang(l);
+})();
 
 /* ============================ REVEAL ============================ */
 var io;
@@ -171,64 +261,30 @@ function observeReveals(){
   els.forEach(function(e){io.observe(e);});
 }
 
-/* ============================ ACCENT FADE (index view) ============================ */
-/* Slowly cross-fades --neon / --neon-2 through every project accent. All index
-   elements use these vars, so hero gradient, buttons, eyebrow etc. fade along.
-   Frozen while a project is open (then the glow shows that project's fixed accent). */
-var ACCENT={
-  /* current interpolated neon as [r,g,b] — read by the background canvas */
-  rgb:[125,184,255],
-  reduce:window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches
-};
-(function(){
-  function hx(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
-  // build accent-pair stops from the project data (unique, in declaration order)
-  var stops=[],seen={};
-  PROJECTS.forEach(function(p){
-    var key=(p.accent||'')+(p.accent2||'');
-    if(p.accent&&!seen[key]){seen[key]=1;stops.push([hx(p.accent),hx(p.accent2||p.accent)]);}
-  });
-  if(stops.length<2){return;} // nothing to fade between
-  var root=document.documentElement.style;
-  var DUR=14000;           // ms per colour-to-colour transition (slow, calm fade)
-  var i=0,t0=null;
-  function lerp(a,b,f){return Math.round(a+(b-a)*f);}
-  function setVars(c1,c2){
-    var n='rgb('+c1[0]+','+c1[1]+','+c1[2]+')';
-    root.setProperty('--neon',n);
-    root.setProperty('--neon-2','rgb('+c2[0]+','+c2[1]+','+c2[2]+')');
-    root.setProperty('--neon-soft','rgba('+c1[0]+','+c1[1]+','+c1[2]+',.12)');
-    ACCENT.rgb=c1;
-  }
-  function tick(ts){
-    // always animate: the index background (grid, canvas, glow) keeps fading even
-    // while a project is open. The open project's fixed accent lives on its own
-    // vars (--glow-color, --frame-accent), so it is not affected by this fade.
-    if(t0===null)t0=ts;
-    var f=Math.min((ts-t0)/DUR,1);
-    var e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2; // easeInOutQuad
-    var a=stops[i],b=stops[(i+1)%stops.length];
-    setVars(
-      [lerp(a[0][0],b[0][0],e),lerp(a[0][1],b[0][1],e),lerp(a[0][2],b[0][2],e)],
-      [lerp(a[1][0],b[1][0],e),lerp(a[1][1],b[1][1],e),lerp(a[1][2],b[1][2],e)]
-    );
-    if(f>=1){i=(i+1)%stops.length;t0=ts;}
-    requestAnimationFrame(tick);
-  }
-  // fade animation disabled: keep a fixed accent instead of cycling through it
-  setVars(ACCENT.rgb,ACCENT.rgb);
-})();
-
 /* ============================ INIT ============================ */
-renderCards();
+if(HAS_PROJECTS){
+  renderCards();
+  $('cards').addEventListener('click',function(e){
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0)return;
+    var a=e.target.closest&&e.target.closest('a.card[data-id]');
+    if(!a)return;
+    e.preventDefault();
+    openProject(a.getAttribute('data-id'));
+  });
+  var back=$('back');
+  if(back)back.addEventListener('click',function(){
+    goHome();
+  });
+  var area=$('crumb-area');
+  if(area)area.addEventListener('click',function(e){
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();goHome();
+  });
+  window.addEventListener('popstate',route);
+  window.addEventListener('hashchange',route);
+  route(); // deep link (#cerebro etc.)
+}
 observeReveals();
-// deep-link support (#cerebro etc.)
-(function(){
-  var h=location.hash.replace('#','');
-  if(!h)return;
-  var p=PROJECTS.find(function(x){return x.id===h;});
-  if(p){openProject(h);}
-})();
 
 /* ============================ BACKGROUND CANVAS ============================ */
 (function(){

@@ -1,7 +1,7 @@
 # Luport AI
 
-Startseite von Luport AI (Verteiler zu Cerebro und Claude Code Statusline), statisch, ohne externe Requests.
-Landing page of Luport AI (hub for Cerebro and Claude Code Statusline), static, no external requests.
+Startseite von Luport AI (Verteiler zu Cerebro, Claude Code Statusline, Dictate und Luport 3D Pipeline), statisch, ohne externe Requests.
+Landing page of Luport AI (hub for Cerebro, Claude Code Statusline, Dictate and Luport 3D Pipeline), static, no external requests.
 
 Adresse / URL: https://ai.luport.de/
 

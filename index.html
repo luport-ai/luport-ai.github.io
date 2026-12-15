@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-site="ai">
 <head>
 <meta charset="utf-8">
 <script>document.documentElement.className+=' js';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luport AI — Cerebro &amp; Claude Code Statusline</title>
-<meta name="description" content="Luport AI — AI tools for Claude Code: Cerebro (shared memory) and Claude Code Statusline.">
+<title>Luport AI — KI-Werkzeuge</title>
+<meta name="description" content="Luport AI — AI tools, speech and 3D: Cerebro (shared memory), Claude Code Statusline, Dictate (offline dictation) and the Luport 3D Pipeline.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,8 +17,8 @@
 <header>
   <div class="wrap">
     <div class="topbar">
-      <a class="brand" href="/" onclick="if(event.metaKey||event.ctrlKey||event.shiftKey)return true;goHome();return false" aria-label="Luport AI Home">
-        <span class="dot"></span> Luport AI
+      <a class="brand" href="https://luport.de/" target="_top" aria-label="Luport">
+        <span class="dot"></span> Luport
       </a>
       <div class="right">
         <div class="langtoggle" role="group" aria-label="Language">
@@ -33,25 +33,26 @@
 <main>
   <div class="wrap">
 
-    <!-- breadcrumb (only when a page is open) -->
-    <div class="crumb" id="crumb">
-      <button class="back" onclick="goHome()">
+    <!-- breadcrumb: start page = area name only; open project = Back / area / project -->
+    <nav class="crumb" id="crumb" aria-label="Breadcrumb">
+      <button class="back" id="back" type="button">
         <svg viewBox="0 0 16 16" aria-hidden="true" style="width:13px;height:13px;fill:currentColor"><path d="M10 13 5 8l5-5v10Z"/></svg>
         <span data-lang="de">Zurück</span><span data-lang="en">Back</span>
       </button>
-      <span class="sep">/</span>
+      <a class="area" id="crumb-area" href="/">Luport AI</a>
+      <span class="sep s2">/</span>
       <span class="here" id="crumb-here"></span>
-    </div>
+    </nav>
 
     <!-- INDEX VIEW (cards) -->
     <div class="indexview" id="indexview">
       <div class="lede reveal">
         <h1>
-          <span data-lang="de">KI-Werkzeuge · Gedächtnis · <span class="accent">Workflow</span></span>
-          <span data-lang="en">AI tools · Memory · <span class="accent">Workflow</span></span>
+          <span data-lang="de">KI-Werkzeuge · Sprache · <span class="accent">3D</span></span>
+          <span data-lang="en">AI tools · Speech · <span class="accent">3D</span></span>
         </h1>
-        <p data-lang="de">Werkzeuge rund um KI und Claude Code. Tippe auf ein Projekt, um es direkt hier im Frame zu öffnen.</p>
-        <p data-lang="en">Tools around AI and Claude Code. Tap a project to open it right here in the frame.</p>
+        <p data-lang="de">Werkzeuge rund um KI und Claude Code. Tippe auf ein Projekt, um es direkt hier zu öffnen.</p>
+        <p data-lang="en">Tools around AI and Claude Code. Tap a project to open it right here.</p>
       </div>
 
       <div class="cards" id="cards"></div>
@@ -69,7 +70,7 @@
 
 <footer>
   <div class="wrap">
-    <p>© Luport AI · <a href="https://luport.de/">← luport.de</a> · <a href="https://luport.de/impressum.html">Impressum</a> · <a href="https://luport.de/datenschutz.html"><span data-lang="de">Datenschutz</span><span data-lang="en">Privacy</span></a></p>
+    <p>© Luport · <a href="https://luport.de/impressum.html">Impressum</a> · <a href="https://luport.de/datenschutz.html"><span data-lang="de">Datenschutz</span><span data-lang="en">Privacy</span></a></p>
   </div>
 </footer>
 
