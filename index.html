@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.className+=' js';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luport AI — Cerebro &amp; Claude Code Statusline</title>
+<meta name="description" content="Luport AI — AI tools for Claude Code: Cerebro (shared memory) and Claude Code Statusline.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="cosmos"></div>
+<div class="nebula"></div>
+<div class="glow"></div>
+<canvas id="synapse"></canvas>
+
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="/" onclick="if(event.metaKey||event.ctrlKey||event.shiftKey)return true;goHome();return false" aria-label="Luport AI Home">
+        <span class="dot"></span> Luport AI
+      </a>
+      <div class="right">
+        <div class="langtoggle" role="group" aria-label="Language">
+          <button id="btn-de" aria-pressed="true" onclick="setLang('de')">DE</button>
+          <button id="btn-en" aria-pressed="false" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- breadcrumb (only when a page is open) -->
+    <div class="crumb" id="crumb">
+      <button class="back" onclick="goHome()">
+        <svg viewBox="0 0 16 16" aria-hidden="true" style="width:13px;height:13px;fill:currentColor"><path d="M10 13 5 8l5-5v10Z"/></svg>
+        <span data-lang="de">Zurück</span><span data-lang="en">Back</span>
+      </button>
+      <span class="sep">/</span>
+      <span class="here" id="crumb-here"></span>
+    </div>
+
+    <!-- INDEX VIEW (cards) -->
+    <div class="indexview" id="indexview">
+      <div class="lede reveal">
+        <h1>
+          <span data-lang="de">KI-Werkzeuge · Gedächtnis · <span class="accent">Workflow</span></span>
+          <span data-lang="en">AI tools · Memory · <span class="accent">Workflow</span></span>
+        </h1>
+        <p data-lang="de">Werkzeuge rund um KI und Claude Code. Tippe auf ein Projekt, um es direkt hier im Frame zu öffnen.</p>
+        <p data-lang="en">Tools around AI and Claude Code. Tap a project to open it right here in the frame.</p>
+      </div>
+
+      <div class="cards" id="cards"></div>
+    </div>
+
+    <!-- PAGE VIEWER -->
+    <div class="viewer" id="viewer">
+      <div class="framebox">
+        <iframe id="frame" title="Project" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© Luport AI · <a href="https://luport.de/">← luport.de</a> · <a href="https://luport.de/impressum.html">Impressum</a> · <a href="https://luport.de/datenschutz.html"><span data-lang="de">Datenschutz</span><span data-lang="en">Privacy</span></a></p>
+  </div>
+</footer>
+
+<script src="data/projects.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
